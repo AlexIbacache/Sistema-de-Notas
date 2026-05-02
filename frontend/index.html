@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Notas Academicas</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <h1>Sistema de Notas Academicas</h1>
+        <p>Gestion de asignaturas, secciones, estudiantes y calificaciones</p>
+    </header>
+
+    <nav class="nav" id="mainNav">
+        <button class="active" data-view="dashboard">Dashboard</button>
+        <button data-view="asignaturas">Asignaturas y Secciones</button>
+        <button data-view="estudiantes">Estudiantes</button>
+        <button data-view="reportes">Reportes</button>
+    </nav>
+
+    <main class="container">
+
+        <!-- DASHBOARD -->
+        <section id="view-dashboard" class="view active">
+            <div id="dashboard-stats" class="stats-grid"></div>
+            <div class="card">
+                <div class="card-header">
+                    <h2>Resumen General</h2>
+                </div>
+                <div id="dashboard-content">
+                    <p class="empty-state">Cargando informacion...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ASIGNATURAS Y SECCIONES UNIFICADAS -->
+        <section id="view-asignaturas" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Asignaturas y Secciones</h2>
+                    <button class="btn btn-primary" onclick="Asignaturas.abrirModal()">+ Nueva Asignatura</button>
+                </div>
+                <div id="asignaturas-container"></div>
+            </div>
+        </section>
+
+        <!-- ESTUDIANTES -->
+        <section id="view-estudiantes" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Gestion de Estudiantes</h2>
+                    <button class="btn btn-primary" onclick="Estudiantes.abrirModal()">+ Nuevo Estudiante</button>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RUT</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-estudiantes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA SECCION DETALLE -->
+        <section id="view-seccion-detalle" class="view">
+            <div class="breadcrumb" id="breadcrumb-detalle"></div>
+            <div id="seccion-info"></div>
+            <div class="stats-grid" id="seccion-stats"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Estudiantes Inscritos</h3>
+                    <button class="btn btn-primary btn-sm" onclick="SeccionDetalle.inscribirEstudiante()">+ Inscribir Estudiante</button>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RUT</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Nota Final</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-inscritos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Evaluaciones</h3>
+                    <button class="btn btn-primary btn-sm" onclick="SeccionDetalle.abrirModalEvaluacion()">+ Nueva Evaluacion</button>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                                <th>Fecha</th>
+                                <th>Ponderacion</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-evaluaciones"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Planilla de Notas</h3>
+                    <div class="btn-group">
+                        <button class="btn btn-success btn-sm" onclick="SeccionDetalle.guardarTodasNotas()">Guardar Notas</button>
+                        <button class="btn btn-secondary btn-sm" onclick="SeccionDetalle.cargarPlanilla()">Recargar</button>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table id="tabla-planilla">
+                        <thead id="planilla-head"></thead>
+                        <tbody id="planilla-body"></tbody>
+                        <tfoot id="planilla-foot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- DETALLE ESTUDIANTE -->
+        <section id="view-estudiante-detalle" class="view">
+            <div class="breadcrumb" id="breadcrumb-estudiante"></div>
+            <div id="estudiante-info"></div>
+            <div id="estudiante-notas"></div>
+        </section>
+
+        <!-- REPORTES -->
+        <section id="view-reportes" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Reportes y Exportacion</h2>
+                </div>
+                <div class="filter-bar">
+                    <label>Seleccionar seccion:</label>
+                    <select id="reporte-seccion" onchange="Reportes.cargar()">
+                        <option value="">-- Seleccione --</option>
+                    </select>
+                </div>
+                <div id="reporte-contenido"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL GENERICO -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Modal</h3>
+                <button class="modal-close" onclick="Modal.cerrar()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/asignaturas.js"></script>
+    <script src="js/estudiantes.js"></script>
+    <script src="js/seccionDetalle.js"></script>
+    <script src="js/evaluaciones.js"></script>
+    <script src="js/notas.js"></script>
+    <script src="js/reportes.js"></script>
+</body>
+</html>
